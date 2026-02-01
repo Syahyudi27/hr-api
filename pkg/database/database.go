@@ -12,46 +12,56 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-type Database struct{
+type Database struct {
 	*gorm.DB
 }
 
-func InitDB(cfg *configs.Config) (*Database, error){
+func InitDB(cfg *configs.Config) (*Database, error) {
 	dsn := generateDSN(cfg.Database)
 
 	log.Printf("Connecting to database: %s@%s:%s/%s",
 		cfg.Database.User,
-		cfg.Database.host,
+		cfg.Database.Host,
 		cfg.Database.Port,
 		cfg.Database.Name,
 	)
 
 	//configuration GORM logger based on enviroment
 	gormConfig := &gorm.Config{}
-	if cfg.Enviroment == "development" {
+	if cfg.Environment == "development" {
 		gormConfig.Logger = logger.Default.LogMode(logger.Info)
-	}else{
+	} else {
 		gormConfig.Logger = logger.Default.LogMode(logger.Silent)
 	}
 
 	//open connection
-	db, err := gorm.Open(postgres.Open(dsn), gorm.Config)
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		return nil,fmt.Errorf("failed to connect to database: %v",err)
+		return nil, fmt.Errorf("failed to connect to database: %v", err)
 	}
 
 	// Configure connection pool
-	sqlDB,err := db.DB()
+	sqlDB, err := db.DB()
 	if err != nil {
-		return nil,fmt.Errorf("failed to get database instance: %v",err)
+		return nil, fmt.Errorf("failed to get database instance: %v", err)
 	}
+
+	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetMaxOpenConns(10)
+	sqlDB.SetConnMaxLifetime(time.Hour)
+
+	// Test connection
+	if err := sqlDB.Ping(); err != nil {
+	return nil, fmt.Errorf("failed to ping database: %v", err)
+	}
+
 
 	log.Printf("Database Connect Successfuly")
 
 	return &Database{DB: db}, nil
 }
 
-func generateDSN(dbConfig configs.DatabaseConfig) string{
+func generateDSN(dbConfig configs.DatabaseConfig) string {
 	return fmt.Sprintf("host=%s user=%s password=%s dbname=%s  port=%s  sslmode=%s TimeZone=%s",
 		dbConfig.Host,
 		dbConfig.User,
@@ -63,48 +73,41 @@ func generateDSN(dbConfig configs.DatabaseConfig) string{
 	)
 }
 
-func GetDB(db *Database) *gorm.DB{
-	if db.DB == nil{
+func GetDB(db *Database) *gorm.DB {
+	if db.DB == nil {
 		log.Fatal("Database not initialized. Call initDB first")
 	}
 
 	return db.DB
 }
 
-func SetupDB() (*gorm.DB, error){
-	//1. set data source name db config
-	dsn := "host=localhost user=postgres password=12345 dbname=hr_db_test port=5432 sslmode=disable"
-
-	//2. open connection
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
-		Logger: logger.Default.LogMode(logger.Info),
-	})
-
-	// 2.1 cek jika connction fail
-	if err != nil{
-		log.Fatal("Failed Connection to database", err)
+func CloseDB(db *Database) error {
+	if db != nil {
+		sqlDB, err := db.DB.DB()
+		if err != nil {
+			return err
+		}
+		return sqlDB.Close()
 	}
-
-	// 3. test create schema oe
-	//db.Exec("CREATE SCHEMA IF NOT EXISTS OE")
-
-	sqlDB, err := db.DB()
-	if err != nil {
-		return nil, err
-	}
-
-	// 3.2 set connection pooling
-	// default nya 100 
-	sqlDB.SetMaxIdleConns(10)
-	sqlDB.SetMaxOpenConns(100)
-	sqlDB.SetConnMaxLifetime(time.Hour)
-
-	log.Println("Connection to database successfully")
-
-	return db, nil
+	return nil
 }
 
-func InitAutoMigrate(db *gorm.DB){
+func AutoMigrate(db *Database, models ...any) error {
+	if db == nil {
+		return fmt.Errorf("Database not initialized")
+	}
+
+	log.Printf("Running auto migration for %d models...", len(models))
+
+	if err := db.AutoMigrate(models...); err != nil {
+		return fmt.Errorf("Failed to auto migrate: %v", err)
+	}
+
+	log.Printf("Auto Migration completed successfuly")
+	return nil
+}
+
+func InitAutoMigrate(db *gorm.DB) {
 	err := db.AutoMigrate(
 		&models.Region{}, // add model region
 	)

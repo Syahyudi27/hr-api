@@ -11,7 +11,7 @@ import (
 )
 
 type Config struct {
-	Enviroment string         `mapstructure:"ENVIRONMENT"`
+	Environment string         `mapstructure:"ENVIRONMENT"`
 	Server     ServerConfig   `mapstructure:"SERVER"`
 	Database   DatabaseConfig `mapstructure:"DATABASE"`
 	JWT        JWTConfig      `mapstructure:"JWT"`
