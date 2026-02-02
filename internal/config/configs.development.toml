@@ -13,6 +13,7 @@ HOST = "localhost"
 PORT = "5432"
 PASSWORD = "12345"
 NAME = "hr_db_test"
+TIME_ZONE = "Asia/Jakarta"
 #SSL_MODE = "require"
 MAX_OPEN_CONNS = 50
 MAX_IDLE_CONNS = 10

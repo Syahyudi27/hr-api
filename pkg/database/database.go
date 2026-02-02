@@ -35,7 +35,7 @@ func InitDB(cfg *configs.Config) (*Database, error) {
 	}
 
 	//open connection
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	db, err := gorm.Open(postgres.Open(dsn), gormConfig)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to database: %v", err)
 	}
@@ -68,7 +68,7 @@ func generateDSN(dbConfig configs.DatabaseConfig) string {
 		dbConfig.Password,
 		dbConfig.Name,
 		dbConfig.Port,
-		dbConfig.SLLModel,
+		dbConfig.SLLMode,
 		dbConfig.TimeZone,
 	)
 }

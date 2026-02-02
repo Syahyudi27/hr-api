@@ -33,7 +33,7 @@ type DatabaseConfig struct {
 	User            string `mapstructure:"USER"`
 	Password        string `mapstructure:"PASSWORD"`
 	Name            string `mapstructure:"NAME"`
-	SLLModel        string `mapstructure:"SSL_MODE"`
+	SLLMode        string `mapstructure:"SSL_MODE"`
 	TimeZone        string `mapstructure:"TIME_ZONE"`
 	MaxOpenConns    int    `mapstructure:"MAX_OPEN_CONNS"`
 	MaxIdleConns    int    `mapstructure:"MAX_IDLE_Conns"`
@@ -90,9 +90,9 @@ func Load() *Config {
 	}
 
 	// 3. cari file yang akan digunakan enviroment project
-	configPath := filepath.Join(configDir, "configs."+env+".toml")
+	configPath := filepath.Join(configDir, "configs."+ env +".toml")
 
-	log.Printf("File config founded at: %v", &configPath)
+	log.Printf("File config founded at: %v", configPath)
 
 	viper.SetConfigFile(configPath)
 	viper.AutomaticEnv()
@@ -122,7 +122,7 @@ func getConfigDir() (string, error) {
 	if !ok {
 		return "", fmt.Errorf("could no get current file path")
 	}
-	return filepath.Dir(fileName), filepath.ErrBadPattern
+	return filepath.Dir(fileName), nil
 }
 
 func setDefaults() {
@@ -138,8 +138,8 @@ func setDefaults() {
 	viper.SetDefault("DATABASE.HOST", "localhost")
 	viper.SetDefault("DATABASE.PORT", "5432")
 	viper.SetDefault("DATABASE.USER", "postgres")
-	viper.SetDefault("DATABASE.PASSWORD", "admin")
-	viper.SetDefault("DATABASE.NAME", "hr_db_dev")
+	viper.SetDefault("DATABASE.PASSWORD", "12345")
+	viper.SetDefault("DATABASE.NAME", "hr_db_test")
 	viper.SetDefault("DATABASE.SSL_MODE", "disable")
 	viper.SetDefault("DATABASE.TIMEZONE", "Asia/Jakarta")
 	viper.SetDefault("DATABASE.MAX_OPEN_CONNS", 25)
