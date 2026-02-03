@@ -20,6 +20,10 @@ func SetupRoutes(router *gin.Engine, db *gorm.DB){
 	countryService := services.NewCountryService(countryRepo)
 	countryHandler := handlers.NewCountryHandler(countryService)
 
+	employeeRepo := repositories.NewEmployeeRepository(db)
+	employeeService := services.NewEmployeeService(employeeRepo)
+	employeeHandler := handlers.NewEmployeeHandler(employeeService)
+
 	router.GET("/", helloworldHandler)
 
 	//9.call basepath
@@ -47,6 +51,16 @@ func SetupRoutes(router *gin.Engine, db *gorm.DB){
 			country.PUT("/:id", countryHandler.UpdateCountry)
 			country.DELETE("/:id", countryHandler.DeleteCounty)
 		}
+	}
+
+	employees := api.Group("/employees")
+	{
+		employees.GET("", employeeHandler.GetAllEmployee)
+		employees.POST("", employeeHandler.CreateEmployee)
+		employees.GET("/search", employeeHandler.SearchByName)
+		employees.GET("/:id", employeeHandler.GetEmployeeByID)
+		employees.PUT("/:id", employeeHandler.UpdateEmployee)
+		employees.DELETE("/:id", employeeHandler.DeleteEmployee)
 	}
 }
 

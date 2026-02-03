@@ -25,7 +25,7 @@ func (h *CountryHandler) GetAllCountry(c *gin.Context){
 	if err != nil{
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"erros": true,
-			"message": "Failed to ferch Country",
+			"message": "Failed to fetch Country",
 			"details": err.Error(),
 		})
 		return

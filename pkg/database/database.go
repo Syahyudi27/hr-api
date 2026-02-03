@@ -62,7 +62,7 @@ func InitDB(cfg *configs.Config) (*Database, error) {
 }
 
 func generateDSN(dbConfig configs.DatabaseConfig) string {
-	return fmt.Sprintf("host=%s user=%s password=%s dbname=%s  port=%s  sslmode=%s TimeZone=%s",
+	return fmt.Sprintf("host=%s user=%s password=%s dbname=%s  port=%s  sslmode=%s TimeZone=%s search_path=hr",
 		dbConfig.Host,
 		dbConfig.User,
 		dbConfig.Password,
